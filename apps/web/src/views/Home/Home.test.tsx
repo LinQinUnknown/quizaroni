@@ -536,7 +536,7 @@ describe('Home', () => {
         }
     );
 
-    it('shows a match when the search starts on a later page', async () => {
+    it('replaces grid cards immediately when paging and searching', async () => {
         studysets = [
             {
                 ...validSet,
@@ -555,12 +555,17 @@ describe('Home', () => {
 
         await screen.findByText('Alpha');
         fireEvent.click(screen.getByRole('button', { name: 'Go to page 2' }));
-        await waitFor(() => expect(screen.queryByText('Alpha')).toBeNull());
-        fireEvent.change(screen.getByLabelText('Search study sets'), {
-            target: { value: 'Alpha' },
-        });
+        expect(screen.queryByText('Alpha')).toBeNull();
+        expect(screen.getAllByText(/^Other /)).toHaveLength(1);
 
-        expect(await screen.findByText('Alpha')).toBeTruthy();
+        const search = screen.getByLabelText('Search study sets');
+        fireEvent.change(search, { target: { value: 'Alpha' } });
+        expect(screen.getByText('Alpha')).toBeTruthy();
+        expect(screen.queryByText(/^Other /)).toBeNull();
+
+        fireEvent.change(search, { target: { value: '' } });
+        expect(screen.queryByText('Alpha')).toBeNull();
+        expect(screen.getAllByText(/^Other /)).toHaveLength(1);
     });
 
     it.each(VIEWS)(

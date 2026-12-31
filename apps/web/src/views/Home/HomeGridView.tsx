@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, Pagination, Skeleton } from '@mui/material';
 import HomeNoResults from './HomeNoResults';
 import { HomeSetGrid } from './HomeStyles';
 import { Studyset } from 'shared/types';
 import HomeStudySetCard from './HomeStudySetCard';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 type Props = {
     studysets: Studyset[];
@@ -56,26 +56,23 @@ const HomeGridView = ({ studysets, isLoading = false, dueCounts }: Props) => {
     return (
         <>
             <HomeSetGrid>
-                <AnimatePresence mode="wait">
-                    {paginatedStudySets.map((studyset, index) => (
-                        <motion.div
-                            key={studyset.studysetUUID}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -20 }}
-                            transition={{
-                                duration: 0.3,
-                                delay: index * 0.05,
-                                ease: [0.4, 0, 0.2, 1],
-                            }}
-                        >
-                            <HomeStudySetCard
-                                studyset={studyset}
-                                dueCount={dueCounts?.get(studyset.studysetUUID)}
-                            />
-                        </motion.div>
-                    ))}
-                </AnimatePresence>
+                {paginatedStudySets.map((studyset, index) => (
+                    <motion.div
+                        key={studyset.studysetUUID}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                            duration: 0.3,
+                            delay: index * 0.05,
+                            ease: [0.4, 0, 0.2, 1],
+                        }}
+                    >
+                        <HomeStudySetCard
+                            studyset={studyset}
+                            dueCount={dueCounts?.get(studyset.studysetUUID)}
+                        />
+                    </motion.div>
+                ))}
             </HomeSetGrid>
             <Pagination
                 onChange={onPageChange}
