@@ -136,7 +136,9 @@ const getMetricValue = (
 ): number => {
     const { gamification, statistics, session } = context;
     const projectedSessions = statistics.totalSessions + 1;
-    const projectedCards = statistics.totalCardsStudied + session.totalCards;
+    const projectedCards =
+        statistics.totalCardsStudied +
+        (session.answeredCards ?? session.totalCards);
 
     switch (metric) {
         case 'daily_streak':

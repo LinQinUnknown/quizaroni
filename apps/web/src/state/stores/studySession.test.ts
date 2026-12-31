@@ -19,7 +19,11 @@ import {
 } from 'state/local/owner';
 import { flushPendingAnswers } from 'state/local/sync/answerSync';
 import { ensureCardProgressPulled } from 'state/local/sync/cardProgressSync';
-import { useGamificationStore } from './gamification';
+import {
+    settleGamificationSync,
+    useGamificationStore,
+} from './gamification';
+import { createInitialGamificationState } from 'shared/utilities/gamification';
 import { newProgress, reviewCard } from 'shared/utilities/srs';
 import { cardProgressRepository } from 'state/local/repositories';
 import {
@@ -906,5 +910,162 @@ describe('guest sessions', () => {
         );
         await clearLocalData();
         expect(localStorage.getItem(STORAGE_KEY) ?? '').not.toContain('99');
+    });
+});
+
+describe('skipped flashcards (#832)', () => {
+    const TEN_CARDS = Array.from({ length: 10 }, (_, i) =>
+        card(`c${i + 1}`, `Card ${i + 1}`)
+    );
+
+    const freshStats = (totalCardsStudied = 0) => ({
+        totalSessions: 0,
+        totalCardsStudied,
+        averageAccuracy: 0,
+        totalTimeSpent: 0,
+        achievements: [],
+        progressByStudyset: new Map(),
+    });
+
+    beforeEach(() => {
+        useStudySessionStore.setState({
+            activeSession: null,
+            statistics: freshStats(),
+        });
+        useGamificationStore.setState({
+            state: createInitialGamificationState(),
+            customAchievements: [],
+        });
+    });
+
+    afterEach(async () => {
+        await settleGamificationSync();
+        useStudySessionStore.setState({
+            activeSession: null,
+            statistics: freshStats(),
+        });
+        useGamificationStore.setState({
+            state: createInitialGamificationState(),
+            customAchievements: [],
+        });
+        localStorage.clear();
+        const db = getDatabase();
+        await Promise.all(db.tables.map((t) => t.clear()));
+    });
+
+    it('leaves statistics, streak and achievements unchanged when every card is skipped', () => {
+        const beforeStats = structuredClone(
+            useStudySessionStore.getState().statistics
+        );
+        const beforeGamification = structuredClone(
+            useGamificationStore.getState().state
+        );
+
+        useStudySessionStore.getState().startSession({
+            studysetUUID: 'set-1',
+            mode: 'flashcards',
+            cards: TEN_CARDS,
+        });
+        const result = useStudySessionStore.getState().endSession();
+
+        expect(result).toMatchObject({
+            totalCards: 10,
+            answeredCards: 0,
+            correctAnswers: 0,
+            accuracy: 0,
+            achievements: [],
+            missedCardUUIDs: [],
+        });
+        expect(useStudySessionStore.getState().activeSession).toBeNull();
+        expect(useStudySessionStore.getState().statistics).toEqual(beforeStats);
+        expect(useGamificationStore.getState().state).toEqual(
+            beforeGamification
+        );
+    });
+
+    it('counts only rated cards toward statistics and total_cards achievements', () => {
+        useStudySessionStore.setState({ statistics: freshStats(95) });
+
+        useStudySessionStore.getState().startSession({
+            studysetUUID: 'set-1',
+            mode: 'flashcards',
+            cards: TEN_CARDS,
+        });
+        useStudySessionStore.getState().recordAnswer(answer('c1'));
+        const result = useStudySessionStore.getState().endSession();
+
+        expect(result).toMatchObject({
+            totalCards: 10,
+            answeredCards: 1,
+            correctAnswers: 1,
+            accuracy: 100,
+        });
+        expect(useStudySessionStore.getState().statistics).toMatchObject({
+            totalSessions: 1,
+            totalCardsStudied: 96,
+            averageAccuracy: 100,
+        });
+        expect(useGamificationStore.getState().state.currentStreak).toBe(1);
+        expect(
+            useGamificationStore.getState().state.unlockedAchievementIds
+        ).toContain('first-study');
+        expect(
+            useGamificationStore.getState().state.unlockedAchievementIds
+        ).not.toContain('perfect-score');
+        expect(
+            useGamificationStore.getState().state.unlockedAchievementIds
+        ).not.toContain('cards-100');
+    });
+
+    it('counts every card and unlocks perfect score when all cards are rated', () => {
+        const threeCards = TEN_CARDS.slice(0, 3);
+        useStudySessionStore.getState().startSession({
+            studysetUUID: 'set-1',
+            mode: 'flashcards',
+            cards: threeCards,
+        });
+        for (const c of threeCards) {
+            useStudySessionStore.getState().recordAnswer(answer(c.cardUUID));
+        }
+        const result = useStudySessionStore.getState().endSession();
+
+        expect(result?.answeredCards).toBe(3);
+        expect(result?.achievements).toEqual(
+            expect.arrayContaining(['first-study', 'perfect-score'])
+        );
+        expect(useStudySessionStore.getState().statistics).toMatchObject({
+            totalSessions: 1,
+            totalCardsStudied: 3,
+            averageAccuracy: 100,
+        });
+        expect(
+            useStudySessionStore
+                .getState()
+                .statistics.achievements.map((a) => a.id)
+        ).toEqual(expect.arrayContaining(['first-study', 'perfect-score']));
+        expect(useGamificationStore.getState().state.currentStreak).toBe(1);
+    });
+
+    it('recordSessionResult falls back to totalCards when answeredCards is missing', () => {
+        useStudySessionStore.getState().recordSessionResult({
+            sessionUUID: 'legacy-1',
+            studysetUUID: 'set-1',
+            mode: 'flashcards',
+            totalCards: 7,
+            correctAnswers: 7,
+            score: 700,
+            timeSpent: 30,
+            accuracy: 100,
+            streak: 7,
+            completedAt: '2026-06-05T12:00:00.000Z',
+            achievements: [],
+        });
+
+        expect(useStudySessionStore.getState().statistics).toMatchObject({
+            totalSessions: 1,
+            totalCardsStudied: 7,
+            averageAccuracy: 100,
+            totalTimeSpent: 30,
+        });
     });
 });

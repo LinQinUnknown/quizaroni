@@ -123,6 +123,29 @@ describe('evaluatePresetAchievements', () => {
         expect(earned(10)).toContain('perfect-score');
     });
 
+    it('counts only answered cards toward total_cards achievements', () => {
+        const evaluate = (answeredCards?: number) => {
+            const session = baseSession({
+                totalCards: 10,
+                answeredCards,
+                correctAnswers: answeredCards ?? 10,
+            });
+            return evaluatePresetAchievements({
+                gamification: applySessionToGamification(
+                    createInitialGamificationState(),
+                    session
+                ),
+                statistics: baseStatistics({ totalCardsStudied: 95 }),
+                session,
+            });
+        };
+
+        expect(evaluate(1)).not.toContain('cards-100');
+        expect(evaluate(5)).toContain('cards-100');
+        // Older results lack answeredCards and fall back to totalCards.
+        expect(evaluate(undefined)).toContain('cards-100');
+    });
+
     it('unlocks first study and perfect score on initial session', () => {
         const session = baseSession();
         const gamification = applySessionToGamification(

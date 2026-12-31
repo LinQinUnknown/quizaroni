@@ -366,21 +366,21 @@ export const useStudySessionStore = create<StudySessionStore>()(
                     void recordActivity(session, { completed: true }).then(() =>
                         flushActivity()
                     );
-                }
 
-                const statistics = get().statistics;
-                result = useGamificationStore
-                    .getState()
-                    .processSessionEnd(result, statistics);
-
-                get().recordSessionResult(result);
-
-                for (const achievementId of result.achievements) {
-                    const achievement = useGamificationStore
+                    const statistics = get().statistics;
+                    result = useGamificationStore
                         .getState()
-                        .getAchievementById(achievementId);
-                    if (achievement) {
-                        get().unlockAchievement(achievement);
+                        .processSessionEnd(result, statistics);
+
+                    get().recordSessionResult(result);
+
+                    for (const achievementId of result.achievements) {
+                        const achievement = useGamificationStore
+                            .getState()
+                            .getAchievementById(achievementId);
+                        if (achievement) {
+                            get().unlockAchievement(achievement);
+                        }
                     }
                 }
 
@@ -553,7 +553,7 @@ export const useStudySessionStore = create<StudySessionStore>()(
                             totalSessions: newTotalSessions,
                             totalCardsStudied:
                                 state.statistics.totalCardsStudied +
-                                result.totalCards,
+                                (result.answeredCards ?? result.totalCards),
                             totalTimeSpent:
                                 state.statistics.totalTimeSpent +
                                 result.timeSpent,

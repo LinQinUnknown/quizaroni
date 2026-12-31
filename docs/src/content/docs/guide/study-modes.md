@@ -31,7 +31,7 @@ Classic flip cards.
 2. Under **How well did you recall this?**, pick **Again**, **Hard**, **Good** or **Easy**. Each button shows when you'll see the card again. You can also press 1 to 4.
 3. The next card appears. Use the arrows, or the arrow keys, to move back and forward.
 
-To skip a card, select **Next Card** or press the right arrow key without rating it. On the last card, select **Finish**. Skipping leaves the card’s review schedule unchanged.
+To skip a card, select **Next Card** or press the right arrow key without rating it. On the last card, select **Finish**. Skipping leaves the card’s review schedule unchanged, and a skipped card doesn’t count as studied.
 
 On a touch screen, swipe up to flip. After flipping, swipe left for **Again** or right for **Good**.
 

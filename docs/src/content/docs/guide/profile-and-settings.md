@@ -46,7 +46,7 @@ If you use a keyboard, press Tab on a page that has just loaded to reach **Skip 
 
 ## Streaks and achievements
 
-Study on consecutive days to build a streak. One finished study session a day counts; studying more that day doesn't add to it. Miss a day and the streak starts again.
+Study on consecutive days to build a streak. One finished study session a day counts; studying more that day doesn't add to it. A session where you skip every card doesn't count. Miss a day and the streak starts again.
 
 Your streak shows as a flame in the top bar. Select it to open the **Achievements** tab, with your **Current Streak**, **Longest Streak** and badges such as **Week Warrior** for seven days in a row. Select **Create Goal** to set a goal of your own.
 
