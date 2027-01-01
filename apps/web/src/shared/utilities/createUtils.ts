@@ -84,14 +84,25 @@ export const deleteCard = ({
 }: DeleteCardParams): void => {
     const newCreatedSetCards = [...createdSetCards];
     const cardBeingDeleted = newCreatedSetCards[index];
+    const previous = newCreatedSetCards[index - 1];
+    const next = newCreatedSetCards[index + 1];
     newCreatedSetCards.splice(index, 1);
     setStateCallback(newCreatedSetCards);
 
     const newActionsStack = [...actionsStack].concat({
         actionType: 'deleteCard',
-        undoCallback: (createdSetCards: TODO[], setStateCallback: TODO) => {
+        undoCallback: (createdSetCards: Card[], setStateCallback: TODO) => {
+            // Dragging or reversing the list can move both neighbours. Prefer
+            // the previous one, even if it was edited in the meantime.
+            // An old position may now hold a different card with the same
+            // UUID (#382). Look for the original object before its UUID.
+            const neighbour = (card?: Card) =>
+                card ? cardIndex(createdSetCards, { card, at: -1 }) : -1;
+            const before = neighbour(previous);
+            const after = neighbour(next);
             const newCreatedSetCards = [...createdSetCards];
-            newCreatedSetCards.splice(index, 0, cardBeingDeleted);
+            const at = before >= 0 ? before + 1 : after >= 0 ? after : index;
+            newCreatedSetCards.splice(at, 0, cardBeingDeleted);
             setStateCallback(newCreatedSetCards);
         },
         redoCallback: (createdSetCards: TODO[], setStateCallback: TODO) => {
@@ -188,11 +199,14 @@ export const addCard = ({
 
     const newActionsStack = [...actionsStack].concat({
         actionType: 'addCard',
-        undoCallback: (createdSetCards: TODO[], setStateCallback: TODO) => {
-            const newCreatedSetCards = [...createdSetCards].filter(
-                (value) => value.cardUUID !== cardToAdd.cardUUID
-            );
-            setStateCallback(newCreatedSetCards);
+        undoCallback: (cards: Card[], setStateCallback: TODO) => {
+            // There's no redo. Only remove this card if it is still blank,
+            // including files, colours and any other edits.
+            const at = cardIndex(cards, { card: cardToAdd, at: indexToUse });
+            if (at < 0 || !same(cards[at], cardToAdd)) return;
+            const remaining = [...cards];
+            remaining.splice(at, 1);
+            setStateCallback(remaining);
         },
     });
     setActionsStack(newActionsStack);

@@ -94,6 +94,7 @@ const captured = vi.hoisted(() => ({
               onLanguagesChange: (changed: object) => void;
               languages: object;
               showSaveDisabledReason: boolean;
+              advancedSectionProps: { onClearEmptyCards: () => void };
           }
         | undefined,
     setShowImportModal: undefined as ((open: boolean) => void) | undefined,
@@ -310,14 +311,11 @@ describe('CreateSet card editor', () => {
         expect(terms()).toEqual(['edited', 'term c']);
     });
 
+    const undo = (key = 'z') =>
+        fireEvent.keyDown(document, { key, ctrlKey: true, altKey: true });
+
     it('undoes each deletion once, most recent first (#811)', () => {
         renderCreateSet();
-        const undo = () =>
-            fireEvent.keyDown(document, {
-                key: 'z',
-                ctrlKey: true,
-                altKey: true,
-            });
 
         fireEvent.click(
             screen.getAllByLabelText('create.deleteCard')[1] as Element
@@ -333,6 +331,105 @@ describe('CreateSet card editor', () => {
         expect(terms()).toEqual(['term a', 'term b', 'term c']);
         undo();
         expect(terms()).toEqual(['term a', 'term b', 'term c']);
+    });
+
+    it('keeps the text typed into an added card on undo (#835)', () => {
+        renderCreateSet();
+        fireEvent.click(screen.getByText('create.addCard'));
+        fireEvent.change(
+            screen.getAllByPlaceholderText('create.enterTerm')[3]!,
+            {
+                target: { value: 'keep this' },
+            }
+        );
+        undo();
+        expect(terms()).toEqual(['term a', 'term b', 'term c', 'keep this']);
+    });
+
+    it('undoes a blank addition with Caps Lock on (#835)', () => {
+        renderCreateSet();
+        fireEvent.click(screen.getAllByTitle('create.addCardBelow')[0]!);
+        expect(terms()[1]).toBe('');
+        undo('Z');
+        expect(terms()).toEqual(['term a', 'term b', 'term c']);
+    });
+
+    it('restores a card after its edited neighbour when reordered (#835)', () => {
+        renderCreateSet();
+        fireEvent.click(screen.getAllByLabelText('create.deleteCard')[1]!);
+        act(() =>
+            captured.setCards!([cards[2], { ...cards[0], term: 'changed' }])
+        );
+        undo();
+        expect(terms()).toEqual(['term c', 'changed', 'term b']);
+    });
+
+    it('follows the original neighbour even when two UUIDs match (#382, #835)', () => {
+        renderCreateSet();
+        const twin = { ...cards[0], term: 'twin' };
+        act(() => captured.setCards!([cards[0], cards[1], twin]));
+        fireEvent.click(screen.getAllByLabelText('create.deleteCard')[1]!);
+        act(() => captured.setCards!([twin, cards[0]]));
+        undo();
+        expect(terms()).toEqual(['twin', 'term a', 'term b']);
+    });
+
+    it('restores a former first card before its neighbour after a reorder (#835)', () => {
+        renderCreateSet();
+        fireEvent.click(screen.getAllByLabelText('create.deleteCard')[0]!);
+        act(() => captured.setCards!([cards[2], cards[1]]));
+        undo();
+        expect(terms()).toEqual(['term c', 'term a', 'term b']);
+    });
+
+    it.each([
+        [
+            'duplicate',
+            () =>
+                fireEvent.click(
+                    screen.getAllByLabelText('create.duplicateCard')[0]!
+                ),
+        ],
+        [
+            'swap one',
+            () =>
+                fireEvent.click(
+                    screen.getAllByLabelText('create.swapTermDefinition')[0]!
+                ),
+        ],
+        ['swap all', () => captured.swapAll!()],
+        [
+            'import',
+            () => {
+                flushSync(() => captured.setShowImportModal!(true));
+                captured.onImportCards!([
+                    { ...cards[0], cardUUID: 'imported' },
+                ]);
+            },
+        ],
+    ] as const)(
+        'does not reach past %s to undo an older deletion (#835)',
+        (_, change) => {
+            renderCreateSet();
+            fireEvent.click(screen.getAllByLabelText('create.deleteCard')[1]!);
+            act(() => {
+                change();
+            });
+            const current = terms();
+            expect(current).not.toContain('term b');
+            undo();
+            expect(terms()).toEqual(current);
+        }
+    );
+
+    it('does not undo a deletion after clearing empty cards (#835)', () => {
+        renderCreateSet();
+        fireEvent.click(screen.getByText('create.addCard'));
+        fireEvent.click(screen.getAllByLabelText('create.deleteCard')[1]!);
+        act(() => captured.header!.advancedSectionProps.onClearEmptyCards());
+        expect(terms()).toEqual(['term a', 'term c']);
+        undo();
+        expect(terms()).toEqual(['term a', 'term c']);
     });
 
     it('adds a card below the clicked one, and not below the last card', () => {
