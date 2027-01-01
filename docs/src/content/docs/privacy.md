@@ -3,7 +3,7 @@ title: Privacy policy
 description: What quizaroni.com stores about you, who else receives it, and how to download or delete it.
 ---
 
-This policy covers the Quizaroni service at [quizaroni.com](https://quizaroni.com), run by Yusuf Afzal. [Usage statistics](#usage-statistics) also covers this documentation site, docs.quizaroni.com. It was last changed on December 30, 2026.
+This policy covers the Quizaroni service at [quizaroni.com](https://quizaroni.com), run by Yusuf Afzal. [Usage statistics](#usage-statistics) also covers this documentation site, docs.quizaroni.com. It was last changed on December 31, 2026.
 
 Quizaroni is open source, and anyone can run their own server. If you use Quizaroni at another address, the person who runs that server is responsible for your data, and this policy doesn't apply.
 
@@ -25,8 +25,9 @@ If the person who runs quizaroni.com learns that a child under 13 has an account
 - **Your studying:** your review schedule, streaks, goals, achievements and how often you studied each set. Your individual answers stay in your browser.
 - **Invites:** if someone invited you by email, the invite keeps the address it was sent to.
 - **Reports:** if you report a public set, your account, the reason and anything you write.
+- **Image reports:** if you're the first to report an image from image search, your account, which image it was and when.
 - **Bans:** if the person who runs quizaroni.com bans your account, when that happened.
-- **Server logs:** a line with your account ID if the person who runs quizaroni.com bans, unbans or deletes your account. If they hide your public sets, the IDs of those sets too.
+- **Server logs:** a line with your account ID if the person who runs quizaroni.com bans, unbans or deletes your account. If they hide your public sets, the IDs of those sets too. If a request can't be completed, for example while the server restarts, the error log can include your IP address, your browser's details, the address requested and the address of the page you were on. Those addresses can contain what you searched for or the code in a link you opened.
 
 Classes are turned off on quizaroni.com, so this policy doesn't cover them.
 
@@ -67,6 +68,15 @@ The AI assistant is optional and uses your own API key from OpenAI, Anthropic or
 
 Your key and your chats are saved in your browser. The Quizaroni server doesn't store them.
 
+## Image search
+
+Searching for free images while you edit a card isn't turned on at quizaroni.com yet. Once it is, this applies whenever you use it:
+
+- The words you search for go through the Quizaroni server to [Wikimedia Commons](https://commons.wikimedia.org). Wikimedia sees the server's address, not yours, and isn't told who is searching.
+- Your browser loads the previews directly from Wikimedia, so Wikimedia receives your IP address and your browser's details, as it would from any site you visit. It isn't told which Quizaroni page you're on. The [Wikimedia Foundation's privacy policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy) then applies.
+- If you add an image to a card, the Quizaroni server downloads it and stores a copy with your set, along with its author and license.
+- Quizaroni doesn't save your searches to your account. They're logged only if a request fails, as described under [What is stored](#what-is-stored). The server keeps recent searches and their results in memory, without your name or account, so it can answer the same search again.
+
 ## Usage statistics
 
 Quizaroni counts visits with [Umami](https://umami.is), a statistics tool that uses no cookies. It runs at `analytics.yusufaf.dev`, a separate address run by the same person. It records:
@@ -89,22 +99,23 @@ Quizaroni uses cookies to sign you in, keep you signed in and remember the resul
 - **Amazon Web Services** hosts the server and its backups in the United States, and sends Quizaroni's emails.
 - **Google, GitHub and Microsoft** are involved only if you sign in with them or connect Google Drive.
 - **Your AI provider** is involved only if you use the AI assistant.
+- **Wikimedia** is involved only if you use image search, once it's turned on.
 - **Porkbun** forwards emails sent to privacy@quizaroni.com.
 
-When you sign up, the person who runs quizaroni.com gets an email with your name, email address and how you signed up. If you send feedback from the app, they get your message with your name, email address and account ID, so they can reply. If you report a set, they get its title, your reason and anything you wrote.
+When you sign up, the person who runs quizaroni.com gets an email with your name, email address and how you signed up. If you send feedback from the app, they get your message with your name, email address and account ID, so they can reply. If you report a set, they get its title, your reason and anything you wrote. When an image from image search is first reported, they get a link to it and the time, but not who reported it.
 
 Your data may also be shared if the law requires it.
 
 ## Download or delete your data
 
-- **Download:** go to **Profile**, open the **Account** tab and select **Download Data**. Tick **Include studysets in the download** to add your sets. The file has your profile, settings, streaks and achievements, but not everything listed above: images, audio, your review schedule and your sign-ins are left out. To get a copy of those, email [privacy@quizaroni.com](mailto:privacy@quizaroni.com).
+- **Download:** go to **Profile**, open the **Account** tab and select **Download Data**. Tick **Include studysets in the download** to add your sets. The file has your profile, settings, streaks and achievements, but not everything listed above: images, audio, your review schedule, your sign-ins and your reports are left out. To get a copy of those, email [privacy@quizaroni.com](mailto:privacy@quizaroni.com).
 - **Delete:** in the same tab, select **Delete Account**. This deletes your account, study sets, progress and any Drive backup connection.
 
 If the person who runs quizaroni.com deletes your account, for example because you asked by email, the same data is deleted. They can't reach the copy in your browser: to remove it, clear the site data for quizaroni.com there.
 
 If your account is banned, you can't sign in to do this yourself. Email [privacy@quizaroni.com](mailto:privacy@quizaroni.com) to get a copy of your data or have it deleted.
 
-Your data is kept until you or the person who runs quizaroni.com deletes it. Deleted data can remain in server backups until those are replaced or removed. Copies that other people made of sets you published or shared by link, emails already sent, files in your Google Drive and the address on an invite you received aren't deleted.
+Your data is kept until you or the person who runs quizaroni.com deletes it. Deleted data can remain in server backups until those are replaced or removed. Server logs are kept until newer entries replace them, also after you delete your account, and can remain in backups in the same way. If you reported an image from image search, the report stays without your account on it. Copies that other people made of sets you published or shared by link, emails already sent, files in your Google Drive and the address on an invite you received aren't deleted.
 
 ## Changes and questions
 
