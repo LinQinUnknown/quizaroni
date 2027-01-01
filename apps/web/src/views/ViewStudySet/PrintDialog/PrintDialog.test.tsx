@@ -65,6 +65,19 @@ describe('PrintDialog', () => {
         );
     });
 
+    it('stacks the options above the preview on narrow screens (#782)', () => {
+        openAfterLoad();
+        const styles = Array.from(document.querySelectorAll('style'))
+            .map((style) => style.textContent)
+            .join('\n');
+        // Below the sm breakpoint the dialog is one column, options first,
+        // with the preview taking the leftover height.
+        expect(styles).toMatch(
+            /@media \(max-width: ?599\.95px\)[^}]*grid-template-areas: ?"settings" ?"preview"/
+        );
+        expect(styles).toMatch(/grid-template-areas: ?"preview settings"/);
+    });
+
     it('ignores a click on the option already selected', () => {
         openAfterLoad();
         fireEvent.click(screen.getByRole('button', { name: 'grid layout' }));
