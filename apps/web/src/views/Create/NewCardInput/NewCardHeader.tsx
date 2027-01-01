@@ -136,6 +136,12 @@ const NewCardHeader = ({
         if (index >= 0) action(createdSetCards, index);
     };
 
+    // Swapping and duplicating aren't on the add/delete undo stack.
+    const replaceCards = (cards: Card[]) => {
+        setActionsStack([]);
+        setStateCallback(cards);
+    };
+
     const colorButton = (type: ColorPickerType, icon: ReactNode) => (
         <Tooltip title={pickers[type].label} placement="top">
             <IconButton
@@ -199,7 +205,7 @@ const NewCardHeader = ({
                                 swapCard({
                                     createdSetCards,
                                     index,
-                                    setStateCallback,
+                                    setStateCallback: replaceCards,
                                 })
                             )
                         }
@@ -215,7 +221,7 @@ const NewCardHeader = ({
                                 duplicateCard({
                                     createdSetCards,
                                     index,
-                                    setStateCallback,
+                                    setStateCallback: replaceCards,
                                 })
                             )
                         }

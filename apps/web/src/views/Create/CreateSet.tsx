@@ -184,6 +184,8 @@ const CreateSet = (props: Props) => {
         selectedStudyset.credits,
         importedCredits
     );
+    // Undo tracks single-card adds and deletes across reorders. Other list
+    // edits start fresh so the shortcut can't silently undo an older change.
     const [actionsStack, setActionsStack] = useState<any[]>([]);
 
     const mainButtonDisabled = useMemo(() => !title, [title]);
@@ -286,7 +288,12 @@ const CreateSet = (props: Props) => {
     /* */
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.ctrlKey && event.altKey && event.key === 'z') {
+            if (
+                event.ctrlKey &&
+                event.altKey &&
+                !event.shiftKey &&
+                event.key.toLowerCase() === 'z'
+            ) {
                 handleUndoAction();
             }
         };
@@ -316,6 +323,7 @@ const CreateSet = (props: Props) => {
         baseRef.current = selectedStudyset;
         setSavedForm({ cards, description, labels, languages, title });
         setCreatedSetCards(cards);
+        setActionsStack([]);
         setDescription(description);
         setSelectedLabels(labels);
         setLanguages(languages);
@@ -545,6 +553,7 @@ const CreateSet = (props: Props) => {
                     : current
             );
         }
+        if (importedCards.length) setActionsStack([]);
         setCreatedSetCards([...createdSetCards, ...importedCards]);
         if (credits) {
             const cardUUIDs = importedCards.map((card) => card.cardUUID);
@@ -558,6 +567,7 @@ const CreateSet = (props: Props) => {
     /* Advanced Section Functions */
 
     const onBlankInputsSubmit = () => {
+        if (blankCardsCount > 0) setActionsStack([]);
         setCreatedSetCards([
             ...createdSetCards,
             ...generateEmptyCards(blankCardsCount),
@@ -579,6 +589,7 @@ const CreateSet = (props: Props) => {
             });
             return;
         }
+        setActionsStack([]);
         setCreatedSetCards(nonEmptyCards);
         toast.success(
             t('create.clearedEmptyCards', {
@@ -591,6 +602,7 @@ const CreateSet = (props: Props) => {
     };
 
     const swapAllSides = () => {
+        setActionsStack([]);
         setCreatedSetCards(createdSetCards.map(swapSides));
         setLanguages(swapSetLanguages);
     };

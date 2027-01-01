@@ -39,6 +39,14 @@ Quizaroni marks cards that look like copies of another card, such as **Duplicate
 
 Under **Advanced** you can add several blank cards at once, clear all empty cards, or reverse the cards. A card with an image or audio isn't empty, even without text.
 
+### Undo adding or deleting a card
+
+Press **Ctrl+Alt+Z** to undo one addition or deletion at a time, most recent first. An added card stays if you've changed it, for example by typing a definition or adding an image.
+
+Dragging a card or choosing **Reverse Cards** in the toolbar keeps the new order. Undo restores a deleted card after its previous neighbor, or before the next one if it was first.
+
+Duplicating a card, swapping sides (including **Reverse all cards** under **Advanced**), importing cards, adding several blank cards at once, or clearing empty cards starts a new undo history. The shortcut won't reach back past those changes.
+
 ## Color a card
 
 Select **Change card text color** or **Change card background color** on the card. Then either:
