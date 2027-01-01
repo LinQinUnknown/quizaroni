@@ -483,7 +483,6 @@ export const ARTWORK: WordList = {
         'reliefs',
         'drawing',
         'drawings',
-        'in art',
         'artwork',
         'artworks',
         'pottery',
