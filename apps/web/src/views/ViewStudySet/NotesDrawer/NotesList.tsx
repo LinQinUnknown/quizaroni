@@ -164,9 +164,20 @@ const NoteList = ({
                                 placement="top"
                             >
                                 <IconButton
-                                    onClick={() =>
-                                        handleEditingNoteToggle(noteUUID)
-                                    }
+                                    // Keep focus in the field until the click,
+                                    // so the blur below is the only save.
+                                    onMouseDown={(event) => {
+                                        if (isEditing) event.preventDefault();
+                                    }}
+                                    onClick={() => {
+                                        if (isEditing) {
+                                            (
+                                                document.activeElement as HTMLElement | null
+                                            )?.blur();
+                                            return;
+                                        }
+                                        handleEditingNoteToggle(noteUUID);
+                                    }}
                                     size="small"
                                     sx={{
                                         color: isEditing
