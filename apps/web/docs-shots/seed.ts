@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { post, signInOrSignUp } from '../smoke/account';
 
@@ -14,8 +14,16 @@ type SeedCard = {
     mastered?: boolean;
 };
 
-export const signIn = (page: Page) =>
-    signInOrSignUp(page, { email: 'sam@example.com', name: 'Sam Rivera' });
+/**
+ * Signs in as Sam, who has the sets every earlier test in the run made. Pass
+ * another `login` for a picture that lists sets.
+ */
+export async function signIn(page: Page, login = 'sam', name = 'Sam Rivera') {
+    // An address per account: sign-ups and session checks are limited by it.
+    const [a, b] = createHash('sha256').update(login).digest();
+    await page.setExtraHTTPHeaders({ 'x-forwarded-for': `198.18.${a}.${b}` });
+    await signInOrSignUp(page, { email: `${login}@example.com`, name });
+}
 
 /** Makes a set with its review progress, and returns its id. */
 export async function createSet(
@@ -104,5 +112,43 @@ export const CAPITALS = {
         { term: 'Kenya', definition: 'Nairobi' },
         { term: 'Canada', definition: 'Ottawa' },
         { term: 'Peru', definition: 'Lima' },
+    ],
+} satisfies Parameters<typeof createSet>[1];
+
+export const BIOLOGY = {
+    title: 'Cell biology',
+    description: 'Parts of the cell and what they do',
+    labels: ['Biology'],
+    categories: ['Organelles', 'Transport'],
+    cards: [
+        {
+            term: 'Mitochondrion',
+            definition: 'Makes most of the energy a cell uses',
+            categories: ['Organelles'],
+            due: -1,
+        },
+        {
+            term: 'Ribosome',
+            definition: 'Builds proteins',
+            categories: ['Organelles'],
+            due: -1,
+        },
+        {
+            term: 'Nucleus',
+            definition: "Holds the cell's DNA",
+            categories: ['Organelles'],
+            due: 3,
+        },
+        {
+            term: 'Diffusion',
+            definition: 'Movement from high to low concentration',
+            categories: ['Transport'],
+            due: 5,
+        },
+        {
+            term: 'Osmosis',
+            definition: 'Diffusion of water through a membrane',
+            categories: ['Transport'],
+        },
     ],
 } satisfies Parameters<typeof createSet>[1];
