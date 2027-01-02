@@ -40,10 +40,19 @@ async function settle(page: Page) {
         const texts = document.createTreeWalker(document.body, 4);
         while (texts.nextNode()) {
             const text = texts.currentNode;
-            const fixed = text.nodeValue!.replace(
-                /\d+\/\d+\/\d{4},? \d+:\d+ [AP]M/g,
-                '9/14/2026 04:30 PM'
-            );
+            const fixed = text
+                .nodeValue!.replace(
+                    /\d+\/\d+\/\d{4},? \d+:\d+ [AP]M/g,
+                    '9/14/2026 04:30 PM'
+                )
+                .replace(
+                    /\d+\/\d+\/\d{4}, \d+:\d+:\d+\s[AP]M/g,
+                    '9/14/2026, 4:30:00 PM'
+                )
+                .replace(
+                    /[A-Z][a-z]{2} \d+, \d{4}, \d+:\d+\s[AP]M/g,
+                    'Sep 14, 2026, 4:30 PM'
+                );
             if (fixed !== text.nodeValue) text.nodeValue = fixed;
         }
     });
@@ -100,12 +109,19 @@ export async function detailShot(
     const view = page.viewportSize()!;
     const x = Math.round((left + right - width) / 2);
     const y = Math.max(0, Math.round(top - pad));
+    const height = Math.round(bottom + pad) - y;
+    // Playwright would cut the picture short without saying so.
+    if (y + height > view.height) {
+        throw new Error(
+            `${name.join('/')}: ends ${y + height - view.height} px below the window`
+        );
+    }
     await expect.soft(page).toHaveScreenshot(name, {
         clip: {
             x: Math.min(Math.max(0, x), view.width - width),
             y,
             width,
-            height: Math.round(bottom + pad) - y,
+            height,
         },
     });
 }
